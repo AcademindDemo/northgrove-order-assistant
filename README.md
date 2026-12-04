@@ -58,7 +58,9 @@ export NORTHGROVE_MCP_URL=https://your-host.example
 - `src/northgrove/api.py` and `web/`: the backend's `POST /api/chat` and the chat widget that calls
   it. Only the backend holds `ANTHROPIC_API_KEY`.
 - `src/northgrove/agent.py`: the returns workflow and its agent step, which reaches the shop's
-  tools through the same MCP server, started over stdio with the order tools added.
+  tools through the same MCP server, started over stdio with the order and policy tools in place
+  of the catalog lookup. Each tool says what it does not know, and `get_order` returns only the
+  fields a decision needs.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and

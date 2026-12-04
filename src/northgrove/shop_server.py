@@ -9,7 +9,6 @@ from northgrove import shop
 server = MCPServer("northgrove-shop")
 
 
-@server.tool(description="Checks how many units of a product are in stock.")
 def check_stock(product_name: str) -> str:
     sku = shop.find_sku(product_name)
     if sku is None:
@@ -17,7 +16,6 @@ def check_stock(product_name: str) -> str:
     return f"{product_name}: {shop.stock_level(sku)} in stock"
 
 
-@server.tool(description="Returns Northgrove's catalog entry for a SKU: the product name the shop uses, its category and season.")
 def get_catalog_entry(sku: str) -> str:
     entry = shop.catalog_entry(sku)
     return json.dumps(entry) if entry else f"No catalog entry for {sku}"
@@ -25,20 +23,40 @@ def get_catalog_entry(sku: str) -> str:
 
 def get_order(order_id: str) -> str:
     order = shop.find_order(order_id)
-    return json.dumps(order) if order else f"No order {order_id}"
+    if order is None:
+        return f"No order {order_id}"
+    return json.dumps(
+        {
+            "order_id": order["order_id"],
+            "items": order["items"],
+            "price_paid": order["price_paid"],
+            "delivered_on": order["delivered_on"],
+        }
+    )
 
 
 def get_policy(topic: str) -> str:
     policy = shop.find_policy(topic)
-    return json.dumps(policy) if policy else f"No policy on {topic}"
+    return policy["text"] if policy else f"No policy on {topic}"
 
 
 def main() -> None:
+    server.add_tool(check_stock, description="Checks how many units of a product are in stock.")
     if sys.argv[1:] == ["internal"]:
-        server.add_tool(get_order, description="Gets an order.")
-        server.add_tool(get_policy, description="Gets a policy.")
+        server.add_tool(
+            get_order,
+            description="Returns one order's items, price paid in US dollars and delivery date. Knows nothing about the return policy; use get_policy for that.",
+        )
+        server.add_tool(
+            get_policy,
+            description="Returns the shop's policy text, such as the returns policy. Knows nothing about a single order; use get_order for that.",
+        )
         server.run()
         return
+    server.add_tool(
+        get_catalog_entry,
+        description="Returns Northgrove's catalog entry for a SKU: the product name the shop uses, its category and season.",
+    )
     server.run(
         "streamable-http",
         host="127.0.0.1",
