@@ -34,6 +34,14 @@ uv run northgrove-api
 
 Then open http://127.0.0.1:8080.
 
+Return requests run as a workflow with one agent step, built on the Claude Agent SDK: code finds
+the order, the agent decides on a refund, a replacement or a decline, and code sends the return
+label:
+
+```sh
+uv run northgrove-returns NG-48213 "The tent pole snapped the first time I set it up."
+```
+
 Stock checks and catalog lookups go through Northgrove's MCP server, which Claude reaches with the
 MCP connector. `https://mcp.northgrovegear.com` is made up: run the server yourself, put it behind a
 public HTTPS host of your own and point the project at it.
@@ -49,6 +57,8 @@ export NORTHGROVE_MCP_URL=https://your-host.example
   return `search_result` blocks Claude cites, and whose stock check runs on the MCP server.
 - `src/northgrove/api.py` and `web/`: the backend's `POST /api/chat` and the chat widget that calls
   it. Only the backend holds `ANTHROPIC_API_KEY`.
+- `src/northgrove/agent.py`: the returns workflow and its agent step, which reaches the shop's
+  tools through the same MCP server, started over stdio with the order tools added.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and

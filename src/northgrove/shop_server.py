@@ -1,4 +1,5 @@
 import json
+import sys
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
@@ -22,7 +23,22 @@ def get_catalog_entry(sku: str) -> str:
     return json.dumps(entry) if entry else f"No catalog entry for {sku}"
 
 
+def get_order(order_id: str) -> str:
+    order = shop.find_order(order_id)
+    return json.dumps(order) if order else f"No order {order_id}"
+
+
+def get_policy(topic: str) -> str:
+    policy = shop.find_policy(topic)
+    return json.dumps(policy) if policy else f"No policy on {topic}"
+
+
 def main() -> None:
+    if sys.argv[1:] == ["internal"]:
+        server.add_tool(get_order, description="Gets an order.")
+        server.add_tool(get_policy, description="Gets a policy.")
+        server.run()
+        return
     server.run(
         "streamable-http",
         host="127.0.0.1",
@@ -32,3 +48,7 @@ def main() -> None:
         json_response=True,
         transport_security=TransportSecuritySettings(allowed_hosts=["mcp.northgrovegear.com"]),
     )
+
+
+if __name__ == "__main__":
+    main()
