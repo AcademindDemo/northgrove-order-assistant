@@ -1,0 +1,9 @@
+{
+  "RL-2040": {"name": "Ridgeline 2 Tent", "category": "tents", "season": "3-season"},
+  "BC-4100": {"name": "Basecamp 4 Tent", "category": "tents", "season": "4-season"},
+  "TR-2210": {"name": "Trailhead 2 Tent", "category": "tents", "season": "3-season"},
+  "ST-1190": {"name": "Summit Trail Boots", "category": "footwear", "season": "all-season"},
+  "CR-0870": {"name": "Cirrus Down Sleeping Bag", "category": "sleeping", "season": "3-season"},
+  "KL-0310": {"name": "Kestrel 30 Daypack", "category": "packs", "season": "all-season"},
+  "EM-0520": {"name": "Ember Camp Stove", "category": "cooking", "season": "all-season"}
+}

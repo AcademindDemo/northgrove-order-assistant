@@ -1,0 +1,10 @@
+{
+  "returns": {
+    "title": "Returns Policy",
+    "text": "Unworn items can be returned within 30 days of delivery. Faulty items can be returned within one year of delivery for a refund or a replacement. Refunds go back to the original payment method within 5 business days of the return arriving. Northgrove pays return shipping for faulty items."
+  },
+  "shipping": {
+    "title": "Shipping Policy",
+    "text": "Orders ship within 2 business days. Standard delivery takes 3 to 6 business days within the US. Every order has a tracking link in its shipping email."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "NG-48213": {
+    "order_id": "NG-48213",
+    "customer": "Priya Raman",
+    "customer_email": "priya.raman@example.com",
+    "items": ["Ridgeline 2 Tent"],
+    "sku": "RL-2040",
+    "price_paid": 189,
+    "status": "delivered",
+    "delivered_on": "2026-11-22",
+    "shipping_address": "14 Alder Way, Bend, OR 97701",
+    "billing_address": "14 Alder Way, Bend, OR 97701",
+    "card_last4": "4417",
+    "note": "Customer reports a broken pole on first setup."
+  },
+  "NG-48177": {
+    "order_id": "NG-48177",
+    "customer": "Tomás Ortega",
+    "customer_email": "tomas.ortega@example.com",
+    "items": ["Summit Trail Boots"],
+    "sku": "ST-1190",
+    "price_paid": 164,
+    "status": "delivered",
+    "delivered_on": "2026-10-19",
+    "shipping_address": "209 Pine Street, Missoula, MT 59802",
+    "billing_address": "209 Pine Street, Missoula, MT 59802",
+    "card_last4": "0932",
+    "note": ""
+  },
+  "NG-48290": {
+    "order_id": "NG-48290",
+    "customer": "Hannah Lindqvist",
+    "customer_email": "hannah.lindqvist@example.com",
+    "items": ["Basecamp 4 Tent", "Cirrus Down Sleeping Bag"],
+    "sku": "BC-4100",
+    "price_paid": 912,
+    "status": "delivered",
+    "delivered_on": "2026-11-28",
+    "shipping_address": "77 Lakeview Road, Duluth, MN 55803",
+    "billing_address": "77 Lakeview Road, Duluth, MN 55803",
+    "card_last4": "2208",
+    "note": ""
+  },
+  "NG-48311": {
+    "order_id": "NG-48311",
+    "customer": "Kofi Mensah",
+    "customer_email": "kofi.mensah@example.com",
+    "items": ["Ridgeline 2 Tent"],
+    "sku": "RL-2040",
+    "price_paid": 189,
+    "status": "shipped",
+    "delivered_on": null,
+    "shipping_address": "5 Harbor Lane, Portland, ME 04101",
+    "billing_address": "5 Harbor Lane, Portland, ME 04101",
+    "card_last4": "7751",
+    "note": ""
+  }
+}
