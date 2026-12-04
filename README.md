@@ -67,7 +67,9 @@ uv run northgrove-evals
 uv run northgrove-calibrate
 ```
 
-`.github/workflows/evals.yml` runs the test set on every pull request. It needs a repository secret
+`.github/workflows/evals.yml` runs the test set on every pull request, and
+`.github/workflows/review.yml` has Claude Code review every pull request with the `code-review`
+plugin and comment on it, without anyone mentioning Claude. Both need a repository secret
 `ANTHROPIC_API_KEY`.
 
 The nightly job's records go through `northgrove-validate out/products-<batch id>.json`, which
