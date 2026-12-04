@@ -99,3 +99,19 @@ checks them in code, asks Claude for one correction and leaves what still fails 
 - `src/northgrove/shop.py` and `data/`: the shop's orders, policies, catalog and stock.
 - `config/` and `src/northgrove/config.py`: each environment's model per feature and MCP server URL,
   picked by `NORTHGROVE_ENV`.
+
+## Usage per feature
+
+The Console's usage and cost pages filter by workspace, model and API key, not by feature. Each
+feature has its own key in production, so grouping the usage page by API key shows what the order
+chat, the returns agent and the product job each cost.
+
+## When a model retires
+
+Every pinned model is retired eventually. A deprecation notice comes at least 60 days before the
+retirement date, and after it requests to that id fail with `404 not_found_error`. When a notice
+arrives:
+
+1. Rerun the evals against the replacement model.
+2. Change `MODEL_ID` in `config/`.
+3. Release.
