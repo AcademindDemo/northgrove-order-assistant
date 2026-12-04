@@ -16,6 +16,7 @@ dependencies = [
 northgrove-chat = "northgrove.chat:main"
 northgrove-products = "northgrove.product_job:main"
 northgrove-shop-server = "northgrove.shop_server:main"
+northgrove-api = "northgrove.api:main"
 
 [build-system]
 requires = ["uv_build>=0.9.30,<0.10.0"]

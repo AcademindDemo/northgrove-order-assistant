@@ -25,6 +25,15 @@ uv run northgrove-products submit
 uv run northgrove-products collect msgbatch_...
 ```
 
+The chat widget in `web/` talks only to the shop's backend at `/api/chat`; the API key stays on
+the backend:
+
+```sh
+uv run northgrove-api
+```
+
+Then open http://127.0.0.1:8080.
+
 Stock checks and catalog lookups go through Northgrove's MCP server, which Claude reaches with the
 MCP connector. `https://mcp.northgrovegear.com` is made up: run the server yourself, put it behind a
 public HTTPS host of your own and point the project at it.
@@ -38,6 +47,8 @@ export NORTHGROVE_MCP_URL=https://your-host.example
 
 - `src/northgrove/chat.py`: the order assistant, a Messages API call whose order and policy tools
   return `search_result` blocks Claude cites, and whose stock check runs on the MCP server.
+- `src/northgrove/api.py` and `web/`: the backend's `POST /api/chat` and the chat widget that calls
+  it. Only the backend holds `ANTHROPIC_API_KEY`.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and
