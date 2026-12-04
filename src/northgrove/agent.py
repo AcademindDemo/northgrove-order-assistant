@@ -4,6 +4,7 @@ import sys
 from claude_agent_sdk import (
     AssistantMessage,
     ClaudeAgentOptions,
+    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ResultMessage,
@@ -44,6 +45,22 @@ async def ask_support(tool_name, input_data, context):
     return PermissionResultDeny(message="Support declined this refund")
 
 
+async def refund_limit(input_data, tool_use_id, context):
+    amount = input_data["tool_input"]["amount"]
+    if amount > 250:
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": input_data["hook_event_name"],
+                "permissionDecision": "deny",
+                "permissionDecisionReason": "Refunds over $250 go to the support team",
+            }
+        }
+    return {}
+
+
+hooks = {"PreToolUse": [HookMatcher(matcher="mcp__northgrove-shop__issue_refund", hooks=[refund_limit])]}
+
+
 async def agent_step(order_id: str, message: str) -> dict | None:
     options = ClaudeAgentOptions(
         model="claude-sonnet-5-5",
@@ -56,6 +73,7 @@ async def agent_step(order_id: str, message: str) -> dict | None:
             "mcp__northgrove-shop__check_stock",
         ],
         can_use_tool=ask_support,
+        hooks=hooks,
         setting_sources=[],
         output_format={"type": "json_schema", "schema": decision_schema},
     )
