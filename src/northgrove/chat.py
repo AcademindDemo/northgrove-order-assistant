@@ -80,7 +80,7 @@ def answer(question: str) -> anthropic.types.beta.BetaMessage:
             mcp_servers=mcp_servers,
             model=MODEL,
             max_tokens=1024,
-            system=SYSTEM_PROMPT,
+            system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             tools=tools,
             messages=messages,
         )
@@ -108,4 +108,7 @@ def render(response: anthropic.types.beta.BetaMessage) -> str:
 
 def main() -> None:
     question = " ".join(sys.argv[1:]) or "Can I still return order NG-48213?"
-    print(render(answer(question)))
+    response = answer(question)
+    print(render(response))
+    usage = response.usage
+    print(f"\nusage: input_tokens={usage.input_tokens}, cache_creation_input_tokens={usage.cache_creation_input_tokens}, cache_read_input_tokens={usage.cache_read_input_tokens}")
