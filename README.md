@@ -9,13 +9,18 @@ language Anthropic's SDKs serve. All customers, orders and products are made up.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) and an Anthropic API key from the
-[Claude Console](https://platform.claude.com/).
+You need [uv](https://docs.astral.sh/uv/) and a [Claude Console](https://platform.claude.com/)
+account. On your laptop, sign in once in the browser, or set an API key:
 
 ```sh
-export ANTHROPIC_API_KEY=your-key
+ant auth login   # or: export ANTHROPIC_API_KEY=your-key
 uv run northgrove-chat "Can I still return order NG-48213?"
 ```
+
+Each feature reads its model and the shop's MCP URL from `config/<environment>.toml`, picked by
+`NORTHGROVE_ENV` (`development` unless set). Changing a model is a config change, not a code
+change. In production every feature runs with its own API key from the secrets manager, so the
+Console's usage and cost pages show each feature's spend by key.
 
 The nightly product-data job sends the supplier rows as one Message Batch and collects the
 records once the batch has ended:
@@ -46,12 +51,11 @@ uv run northgrove-returns NG-48213 "The tent pole snapped the first time I set i
 ```
 
 Stock checks and catalog lookups go through Northgrove's MCP server, which Claude reaches with the
-MCP connector. `https://mcp.northgrovegear.com` is made up: run the server yourself, put it behind a
-public HTTPS host of your own and point the project at it.
+MCP connector. Its hosts in `config/` are made up: run the server yourself, put it behind a public
+HTTPS host of your own and set that host as `MCP_URL` in `config/development.toml`.
 
 ```sh
 uv run northgrove-shop-server
-export NORTHGROVE_MCP_URL=https://your-host.example
 ```
 
 The test set in `evals/cases.jsonl` runs every case through the assistant, code checks and an LLM
@@ -64,7 +68,7 @@ uv run northgrove-calibrate
 ```
 
 `.github/workflows/evals.yml` runs the test set on every pull request. It needs a repository secret
-`ANTHROPIC_API_KEY` and a repository variable `NORTHGROVE_MCP_URL`.
+`ANTHROPIC_API_KEY`.
 
 The nightly job's records go through `northgrove-validate out/products-<batch id>.json`, which
 checks them in code, asks Claude for one correction and leaves what still fails for review.
@@ -89,5 +93,7 @@ checks them in code, asks Claude for one correction and leaves what still fails 
 - `src/northgrove/evals.py`, `checks.py`, `judge.py` and `calibrate.py`: the test set's runner, its
   code checks, the judge and the judge's calibration against people's labels.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and
-  `get_catalog_entry` tools. `connector.py` holds its URL and the MCP connector settings.
+  `get_catalog_entry` tools. `connector.py` holds the MCP connector settings.
 - `src/northgrove/shop.py` and `data/`: the shop's orders, policies, catalog and stock.
+- `config/` and `src/northgrove/config.py`: each environment's model per feature and MCP server URL,
+  picked by `NORTHGROVE_ENV`.

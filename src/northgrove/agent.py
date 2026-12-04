@@ -18,6 +18,7 @@ from claude_agent_sdk import (
 )
 
 from northgrove import shop
+from northgrove.config import settings
 from northgrove.screen import screen
 
 SYSTEM_PROMPT = (
@@ -89,7 +90,7 @@ agents = {
 
 async def agent_step(order_id: str, reason: str) -> dict:
     options = ClaudeAgentOptions(
-        model="claude-sonnet-5-5",
+        model=settings["returns"]["MODEL_ID"],
         system_prompt=SYSTEM_PROMPT,
         mcp_servers={**shop_server, "northgrove-returns": return_reason_server(reason)},
         tools=["Agent"],

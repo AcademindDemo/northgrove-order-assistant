@@ -2,6 +2,8 @@ import json
 
 import anthropic
 
+from northgrove.config import settings
+
 client = anthropic.Anthropic()
 
 SCREEN_PROMPT = """A customer typed this return reason, which an AI assistant will read:
@@ -20,7 +22,7 @@ screen_schema = {
 
 def screen(text: str) -> bool:
     response = client.messages.create(
-        model="claude-haiku-5-5",
+        model=settings["screen"]["MODEL_ID"],
         max_tokens=1024,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": screen_schema}},
         messages=[{"role": "user", "content": SCREEN_PROMPT.format(text=text)}],

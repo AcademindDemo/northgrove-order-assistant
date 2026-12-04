@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 
+from northgrove.config import settings
 from northgrove.product_job import PROMPT, client, output_config, supplier_rows
 
 MAX_RETRIES = 1
@@ -21,7 +22,7 @@ def problems(record: dict) -> list[str]:
 
 def correct(sku: str, record: dict, errors: list[str]) -> dict:
     response = client.messages.create(
-        model="claude-haiku-5-5",
+        model=settings["products"]["MODEL_ID"],
         max_tokens=2048,
         output_config=output_config,
         messages=[

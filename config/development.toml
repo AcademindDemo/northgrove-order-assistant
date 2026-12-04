@@ -1,0 +1,14 @@
+[chat]
+MODEL_ID = "claude-sonnet-5-5"
+
+[returns]
+MODEL_ID = "claude-sonnet-5-5"
+
+[screen]
+MODEL_ID = "claude-haiku-5-5"
+
+[products]
+MODEL_ID = "claude-haiku-5-5"
+
+[shop]
+MCP_URL = "https://mcp-dev.northgrovegear.com"

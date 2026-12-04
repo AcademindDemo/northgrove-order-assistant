@@ -4,11 +4,11 @@ from datetime import date
 import anthropic
 
 from northgrove import shop
+from northgrove.config import settings
 from northgrove.connector import MCP_BETA, mcp_servers, toolset
 
 client = anthropic.Anthropic()
 
-MODEL = "claude-sonnet-5-5"
 
 SYSTEM_PROMPT = (
     "You are Northgrove Gear's order assistant. Answer customers' questions about "
@@ -78,7 +78,7 @@ def answer(question: str) -> anthropic.types.beta.BetaMessage:
         response = client.beta.messages.create(
             betas=[MCP_BETA],
             mcp_servers=mcp_servers,
-            model=MODEL,
+            model=settings["chat"]["MODEL_ID"],
             max_tokens=1024,
             system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             tools=tools,

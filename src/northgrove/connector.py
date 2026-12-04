@@ -1,11 +1,11 @@
-import os
+from northgrove.config import settings
 
 MCP_BETA = "mcp-client-2026-09-15"
 
 mcp_servers = [
     {
         "type": "url",
-        "url": os.environ.get("NORTHGROVE_MCP_URL", "https://mcp.northgrovegear.com"),
+        "url": settings["shop"]["MCP_URL"],
         "name": "northgrove-shop",
     }
 ]

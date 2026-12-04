@@ -11,4 +11,3 @@ jobs:
       - run: uv run northgrove-evals
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          NORTHGROVE_MCP_URL: ${{ vars.NORTHGROVE_MCP_URL }}

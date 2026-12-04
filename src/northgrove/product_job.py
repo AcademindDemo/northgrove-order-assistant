@@ -6,6 +6,7 @@ from pathlib import Path
 
 import anthropic
 
+from northgrove.config import settings
 from northgrove.connector import MCP_BETA, mcp_servers, toolset
 from northgrove.shop import DATA
 
@@ -48,7 +49,7 @@ def supplier_requests() -> list[dict]:
         {
             "custom_id": f"sku-{sku}",
             "params": {
-                "model": "claude-haiku-5-5",
+                "model": settings["products"]["MODEL_ID"],
                 "max_tokens": 2048,
                 "mcp_servers": mcp_servers,
                 "tools": [toolset("get_catalog_entry")],
