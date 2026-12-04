@@ -40,6 +40,11 @@ def get_policy(topic: str) -> str:
     return policy["text"] if policy else f"No policy on {topic}"
 
 
+def issue_refund(order_id: str, amount: float) -> str:
+    shop.record_refund(order_id, amount)
+    return f"Refunded ${amount:.2f} on order {order_id}"
+
+
 def main() -> None:
     server.add_tool(check_stock, description="Checks how many units of a product are in stock.")
     if sys.argv[1:] == ["internal"]:
@@ -50,6 +55,10 @@ def main() -> None:
         server.add_tool(
             get_policy,
             description="Returns the shop's policy text, such as the returns policy. Knows nothing about a single order; use get_order for that.",
+        )
+        server.add_tool(
+            issue_refund,
+            description="Refunds an order. Needs order_id and amount. The amount must be within the shop's refund limit.",
         )
         server.run()
         return

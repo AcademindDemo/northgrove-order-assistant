@@ -1,14 +1,22 @@
 import asyncio
 import sys
 
-from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, ToolUseBlock, query
+from claude_agent_sdk import (
+    AssistantMessage,
+    ClaudeAgentOptions,
+    PermissionResultAllow,
+    PermissionResultDeny,
+    ResultMessage,
+    ToolUseBlock,
+    query,
+)
 
 from northgrove import shop
 
 SYSTEM_PROMPT = (
     "You decide return requests for Northgrove Gear, an outdoor shop. Look up the order and the "
     "returns policy, then decide on a refund, a replacement or a decline, and write a short reply "
-    "to the customer."
+    "to the customer. For a refund, issue it with issue_refund before you reply."
 )
 
 decision_schema = {
@@ -23,6 +31,19 @@ decision_schema = {
 shop_server = {"northgrove-shop": {"type": "stdio", "command": sys.executable, "args": ["-m", "northgrove.shop_server", "internal"]}}
 
 
+async def ask_support_team(tool_name: str, input_data: dict) -> bool:
+    answer = await asyncio.to_thread(input, f"Support, approve {tool_name} {input_data}? [y/N] ")
+    print()
+    return answer.strip().lower() == "y"
+
+
+async def ask_support(tool_name, input_data, context):
+    approved = await ask_support_team(tool_name, input_data)
+    if approved:
+        return PermissionResultAllow(updated_input=input_data)
+    return PermissionResultDeny(message="Support declined this refund")
+
+
 async def agent_step(order_id: str, message: str) -> dict | None:
     options = ClaudeAgentOptions(
         model="claude-sonnet-5-5",
@@ -34,6 +55,7 @@ async def agent_step(order_id: str, message: str) -> dict | None:
             "mcp__northgrove-shop__get_policy",
             "mcp__northgrove-shop__check_stock",
         ],
+        can_use_tool=ask_support,
         setting_sources=[],
         output_format={"type": "json_schema", "schema": decision_schema},
     )

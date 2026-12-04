@@ -30,3 +30,10 @@ def find_sku(product_name: str) -> str | None:
 
 def stock_level(sku: str) -> int:
     return _load("stock").get(sku, 0)
+
+
+def record_refund(order_id: str, amount: float) -> None:
+    refunds = Path("out") / "refunds.jsonl"
+    refunds.parent.mkdir(exist_ok=True)
+    with refunds.open("a") as f:
+        f.write(json.dumps({"order_id": order_id, "amount": amount}) + "\n")
