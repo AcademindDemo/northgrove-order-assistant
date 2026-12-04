@@ -25,10 +25,21 @@ uv run northgrove-products submit
 uv run northgrove-products collect msgbatch_...
 ```
 
+Stock checks and catalog lookups go through Northgrove's MCP server, which Claude reaches with the
+MCP connector. `https://mcp.northgrovegear.com` is made up: run the server yourself, put it behind a
+public HTTPS host of your own and point the project at it.
+
+```sh
+uv run northgrove-shop-server
+export NORTHGROVE_MCP_URL=https://your-host.example
+```
+
 ## What's where
 
-- `src/northgrove/chat.py`: the order assistant, a Messages API call with three tools whose
-  results are `search_result` blocks Claude cites.
+- `src/northgrove/chat.py`: the order assistant, a Messages API call whose order and policy tools
+  return `search_result` blocks Claude cites, and whose stock check runs on the MCP server.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
-  use structured outputs, results matched by `custom_id`.
+  use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
+- `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and
+  `get_catalog_entry` tools. `connector.py` holds its URL and the MCP connector settings.
 - `src/northgrove/shop.py` and `data/`: the shop's orders, policies, catalog and stock.

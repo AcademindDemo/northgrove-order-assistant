@@ -23,7 +23,7 @@ def catalog_entry(sku: str) -> dict | None:
 def find_sku(product_name: str) -> str | None:
     wanted = product_name.strip().lower()
     for sku, entry in _load("catalog").items():
-        if entry["name"].lower() == wanted:
+        if wanted in entry["name"].lower():
             return sku
     return None
 

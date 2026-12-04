@@ -3,6 +3,7 @@ import sys
 import anthropic
 
 from northgrove import shop
+from northgrove.connector import MCP_BETA, mcp_servers, toolset
 
 client = anthropic.Anthropic()
 
@@ -31,15 +32,7 @@ tools = [
             "required": ["topic"],
         },
     },
-    {
-        "name": "check_stock",
-        "description": "Checks how many units of a product are in stock.",
-        "input_schema": {
-            "type": "object",
-            "properties": {"product_name": {"type": "string"}},
-            "required": ["product_name"],
-        },
-    },
+    toolset("check_stock"),
 ]
 
 
@@ -63,19 +56,15 @@ def run_tool(name: str, tool_input: dict) -> list[dict] | str:
     if name == "get_policy":
         policy = shop.find_policy(tool_input["topic"])
         return [search_result(f"policy:{tool_input['topic']}", policy["title"], policy["text"])]
-    if name == "check_stock":
-        sku = shop.find_sku(tool_input["product_name"])
-        if sku is None:
-            return f"No product named {tool_input['product_name']}"
-        text = f"{tool_input['product_name']}: {shop.stock_level(sku)} in stock"
-        return [search_result(f"stock:{sku}", tool_input["product_name"], text)]
     return f"Unknown tool {name}"
 
 
-def answer(question: str) -> anthropic.types.Message:
+def answer(question: str) -> anthropic.types.beta.BetaMessage:
     messages = [{"role": "user", "content": question}]
     while True:
-        response = client.messages.create(
+        response = client.beta.messages.create(
+            betas=[MCP_BETA],
+            mcp_servers=mcp_servers,
             model="claude-opus-5-5",
             max_tokens=1024,
             system=SYSTEM_PROMPT,
@@ -93,7 +82,7 @@ def answer(question: str) -> anthropic.types.Message:
         messages.append({"role": "user", "content": results})
 
 
-def render(response: anthropic.types.Message) -> str:
+def render(response: anthropic.types.beta.BetaMessage) -> str:
     parts = []
     for block in response.content:
         if block.type != "text":

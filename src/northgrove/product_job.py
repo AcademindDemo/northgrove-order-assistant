@@ -6,6 +6,7 @@ from pathlib import Path
 
 import anthropic
 
+from northgrove.connector import MCP_BETA, mcp_servers, toolset
 from northgrove.shop import DATA
 
 client = anthropic.Anthropic()
@@ -25,6 +26,7 @@ product_schema = {
 }
 
 PROMPT = """Turn this supplier row into a product record for Northgrove Gear's catalog.
+Look up the SKU's catalog entry and use the product name and season the shop uses.
 Use the regular retail price (RRP) as price and the promotional price as sale_price.
 
 <supplier_row sku="{sku}">{text}</supplier_row>"""
@@ -38,6 +40,8 @@ def supplier_requests() -> list[dict]:
                 "params": {
                     "model": "claude-haiku-5-5",
                     "max_tokens": 2048,
+                    "mcp_servers": mcp_servers,
+                    "tools": [toolset("get_catalog_entry")],
                     "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": product_schema}},
                     "messages": [{"role": "user", "content": PROMPT.format(sku=row["sku"], text=row["supplier_text"])}],
                 },
@@ -47,16 +51,16 @@ def supplier_requests() -> list[dict]:
 
 
 def submit() -> None:
-    batch = client.messages.batches.create(requests=supplier_requests())
+    batch = client.beta.messages.batches.create(requests=supplier_requests(), betas=[MCP_BETA])
     print(f"Submitted batch {batch.id} with {batch.request_counts.processing} supplier rows")
 
 
 def collect(batch_id: str) -> None:
-    while (batch := client.messages.batches.retrieve(batch_id)).processing_status != "ended":
+    while (batch := client.beta.messages.batches.retrieve(batch_id)).processing_status != "ended":
         print(f"Batch {batch_id} is {batch.processing_status}, checking again in a minute")
         time.sleep(60)
     records = {}
-    for entry in client.messages.batches.results(batch_id):
+    for entry in client.beta.messages.batches.results(batch_id):
         if entry.result.type != "succeeded":
             print(f"{entry.custom_id}: {entry.result.type}")
             continue
