@@ -11,6 +11,9 @@ from northgrove.shop import DATA
 
 client = anthropic.Anthropic()
 
+OUT = Path("out")
+RESEND = OUT / "resend.json"
+
 product_schema = {
     "type": "object",
     "properties": {
@@ -58,26 +61,40 @@ def supplier_requests() -> list[dict]:
 
 
 def submit() -> None:
-    batch = client.beta.messages.batches.create(requests=supplier_requests(), betas=[MCP_BETA])
-    print(f"Submitted batch {batch.id} with {batch.request_counts.processing} supplier rows")
+    resend = json.loads(RESEND.read_text()) if RESEND.exists() else []
+    requests = supplier_requests() + resend
+    batch = client.beta.messages.batches.create(requests=requests, betas=[MCP_BETA])
+    OUT.mkdir(exist_ok=True)
+    (OUT / f"requests-{batch.id}.json").write_text(json.dumps(requests))
+    RESEND.unlink(missing_ok=True)
+    print(f"Submitted batch {batch.id} with {len(requests)} requests, {len(resend)} of them resent")
 
 
 def collect(batch_id: str) -> None:
     while (batch := client.beta.messages.batches.retrieve(batch_id)).processing_status != "ended":
         print(f"Batch {batch_id} is {batch.processing_status}, checking again in a minute")
         time.sleep(60)
-    records = {}
+    records, expired = {}, []
     for entry in client.beta.messages.batches.results(batch_id):
-        if entry.result.type != "succeeded":
-            print(f"{entry.custom_id}: {entry.result.type}")
-            continue
-        text = next(block.text for block in entry.result.message.content if block.type == "text")
-        records[entry.custom_id] = json.loads(text)
-        print(f"{entry.custom_id}: {text}")
-    out = Path("out") / f"products-{batch_id}.json"
-    out.parent.mkdir(exist_ok=True)
+        match entry.result.type:
+            case "succeeded":
+                text = next(block.text for block in entry.result.message.content if block.type == "text")
+                records[entry.custom_id] = json.loads(text)
+                print(f"{entry.custom_id}: succeeded {text}")
+            case "expired":
+                expired.append(entry.custom_id)
+                print(f"{entry.custom_id}: expired, resent tomorrow night")
+            case "errored":
+                print(f"{entry.custom_id}: errored, {entry.result.error.error.message}")
+            case other:
+                print(f"{entry.custom_id}: {other}")
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f"products-{batch_id}.json"
     out.write_text(json.dumps(records, indent=2))
     print(f"Saved {len(records)} product records to {out}")
+    if expired:
+        sent = json.loads((OUT / f"requests-{batch_id}.json").read_text())
+        RESEND.write_text(json.dumps([request for request in sent if request["custom_id"] in expired]))
 
 
 def main() -> None:

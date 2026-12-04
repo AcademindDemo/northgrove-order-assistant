@@ -25,6 +25,9 @@ uv run northgrove-products submit
 uv run northgrove-products collect msgbatch_...
 ```
 
+A batch's results are ready within 24 hours. `collect` keeps the `succeeded` ones, reports
+`errored` ones and puts `expired` requests into the next night's `submit`.
+
 The chat widget in `web/` talks only to the shop's backend at `/api/chat`; the API key stays on
 the backend:
 
