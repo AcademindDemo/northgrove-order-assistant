@@ -77,7 +77,9 @@ checks them in code, asks Claude for one correction and leaves what still fails 
   of the catalog lookup. Each tool says what it does not know, and `get_order` returns only the
   fields a decision needs. `issue_refund` asks the support team first (`can_use_tool`), a
   `PreToolUse` hook refuses refunds over $250, `max_turns` and `max_budget_usd` hand a stuck run to
-  the support team, and an `order-lookup` subagent does the lookups in its own context.
+  the support team, and an `order-lookup` subagent does the lookups in its own context. The
+  customer's return reason is screened first (`screen.py`, on Claude Haiku) and reaches the agent
+  only as tool content, which the system prompt marks as untrusted data.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
 - `src/northgrove/validate.py`: the product records' checks in code, one correction, a review list.
