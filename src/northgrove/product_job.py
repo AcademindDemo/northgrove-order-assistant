@@ -32,22 +32,29 @@ Use the regular retail price (RRP) as price and the promotional price as sale_pr
 <supplier_row sku="{sku}">{text}</supplier_row>"""
 
 
-def supplier_requests() -> list[dict]:
+output_config = {"effort": "low", "format": {"type": "json_schema", "schema": product_schema}}
+
+
+def supplier_rows() -> dict[str, str]:
     with open(DATA / "supplier_rows.csv", newline="") as f:
-        return [
-            {
-                "custom_id": f"sku-{row['sku']}",
-                "params": {
-                    "model": "claude-haiku-5-5",
-                    "max_tokens": 2048,
-                    "mcp_servers": mcp_servers,
-                    "tools": [toolset("get_catalog_entry")],
-                    "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": product_schema}},
-                    "messages": [{"role": "user", "content": PROMPT.format(sku=row["sku"], text=row["supplier_text"])}],
-                },
-            }
-            for row in csv.DictReader(f)
-        ]
+        return {row["sku"]: row["supplier_text"] for row in csv.DictReader(f)}
+
+
+def supplier_requests() -> list[dict]:
+    return [
+        {
+            "custom_id": f"sku-{sku}",
+            "params": {
+                "model": "claude-haiku-5-5",
+                "max_tokens": 2048,
+                "mcp_servers": mcp_servers,
+                "tools": [toolset("get_catalog_entry")],
+                "output_config": output_config,
+                "messages": [{"role": "user", "content": PROMPT.format(sku=sku, text=text)}],
+            },
+        }
+        for sku, text in supplier_rows().items()
+    ]
 
 
 def submit() -> None:
