@@ -1,4 +1,5 @@
 import sys
+from datetime import date
 
 import anthropic
 
@@ -9,8 +10,9 @@ client = anthropic.Anthropic()
 
 SYSTEM_PROMPT = (
     "You are Northgrove Gear's order assistant. Answer customers' questions about "
-    "their orders, returns and stock. Use the tools to look up facts; never guess "
-    "an order's details or a policy."
+    "their orders, returns and stock. Answer only from the tool results, and cite the "
+    "order or policy passage each claim comes from. If the tool results don't answer "
+    "the question, say so and offer to pass it to the support team."
 )
 
 tools = [
@@ -46,12 +48,20 @@ def search_result(source: str, title: str, text: str) -> dict:
     }
 
 
+def order_text(order: dict) -> str:
+    items = ", ".join(order["items"])
+    if order["status"] != "delivered":
+        return f"{items}, {order['status']}."
+    days = (date.today() - date.fromisoformat(order["delivered_on"])).days
+    return f"{items}, delivered {days} days ago."
+
+
 def run_tool(name: str, tool_input: dict) -> list[dict] | str:
     if name == "get_order":
         order = shop.find_order(tool_input["order_id"])
         if order is None:
             return f"No order {tool_input['order_id']}"
-        text = f"{', '.join(order['items'])}, {order['status']}, ${order['price_paid']} paid, delivered on {order['delivered_on']}"
+        text = order_text(order)
         return [search_result(f"order:{order['order_id']}", f"Order {order['order_id']}", text)]
     if name == "get_policy":
         policy = shop.find_policy(tool_input["topic"])
