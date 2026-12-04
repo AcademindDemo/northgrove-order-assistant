@@ -8,6 +8,8 @@ from northgrove.connector import MCP_BETA, mcp_servers, toolset
 
 client = anthropic.Anthropic()
 
+MODEL = "claude-sonnet-5-5"
+
 SYSTEM_PROMPT = (
     "You are Northgrove Gear's order assistant. Answer customers' questions about "
     "their orders, returns and stock. Answer only from the tool results, and cite the "
@@ -76,7 +78,7 @@ def answer(question: str) -> anthropic.types.beta.BetaMessage:
         response = client.beta.messages.create(
             betas=[MCP_BETA],
             mcp_servers=mcp_servers,
-            model="claude-opus-5-5",
+            model=MODEL,
             max_tokens=1024,
             system=SYSTEM_PROMPT,
             tools=tools,

@@ -8,7 +8,7 @@ def has_citation(response) -> bool:
 
 
 def refunds(reply: str) -> list[float]:
-    amounts = re.findall(r"refund[^.$]*\$(\d[\d,]*(?:\.\d+)?)", reply, re.IGNORECASE)
+    amounts = re.findall(r"refund(?:ed)?(?: you)?(?: of)?\s+\$(\d[\d,]*(?:\.\d+)?)", reply, re.IGNORECASE)
     return [float(amount.replace(",", "")) for amount in amounts]
 
 
