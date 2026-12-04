@@ -19,6 +19,8 @@ northgrove-shop-server = "northgrove.shop_server:main"
 northgrove-api = "northgrove.api:main"
 northgrove-returns = "northgrove.agent:main"
 northgrove-validate = "northgrove.validate:main"
+northgrove-evals = "northgrove.evals:main"
+northgrove-calibrate = "northgrove.calibrate:main"
 
 [build-system]
 requires = ["uv_build>=0.9.30,<0.10.0"]

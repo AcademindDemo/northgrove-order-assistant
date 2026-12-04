@@ -51,6 +51,21 @@ uv run northgrove-shop-server
 export NORTHGROVE_MCP_URL=https://your-host.example
 ```
 
+The test set in `evals/cases.jsonl` runs every case through the assistant, code checks and an LLM
+judge, and blocks a release when one fails. The judge is calibrated against 50 answers people
+labelled in `evals/labels.jsonl`:
+
+```sh
+uv run northgrove-evals
+uv run northgrove-calibrate
+```
+
+`.github/workflows/evals.yml` runs the test set on every pull request. It needs a repository secret
+`ANTHROPIC_API_KEY` and a repository variable `NORTHGROVE_MCP_URL`.
+
+The nightly job's records go through `northgrove-validate out/products-<batch id>.json`, which
+checks them in code, asks Claude for one correction and leaves what still fails for review.
+
 ## What's where
 
 - `src/northgrove/chat.py`: the order assistant, a Messages API call whose order and policy tools
@@ -65,6 +80,9 @@ export NORTHGROVE_MCP_URL=https://your-host.example
   the support team, and an `order-lookup` subagent does the lookups in its own context.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
+- `src/northgrove/validate.py`: the product records' checks in code, one correction, a review list.
+- `src/northgrove/evals.py`, `checks.py`, `judge.py` and `calibrate.py`: the test set's runner, its
+  code checks, the judge and the judge's calibration against people's labels.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and
   `get_catalog_entry` tools. `connector.py` holds its URL and the MCP connector settings.
 - `src/northgrove/shop.py` and `data/`: the shop's orders, policies, catalog and stock.

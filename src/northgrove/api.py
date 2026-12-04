@@ -3,7 +3,7 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from northgrove.chat import answer, render
 
@@ -13,7 +13,7 @@ app = FastAPI()
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1)
 
 
 @app.post("/api/chat")
