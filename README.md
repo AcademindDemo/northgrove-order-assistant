@@ -36,7 +36,7 @@ Then open http://127.0.0.1:8080.
 
 Return requests run as a workflow with one agent step, built on the Claude Agent SDK: code finds
 the order, the agent decides on a refund, a replacement or a decline, and code sends the return
-label:
+label. A refund waits for the support team's yes in the terminal:
 
 ```sh
 uv run northgrove-returns NG-48213 "The tent pole snapped the first time I set it up."
@@ -60,7 +60,9 @@ export NORTHGROVE_MCP_URL=https://your-host.example
 - `src/northgrove/agent.py`: the returns workflow and its agent step, which reaches the shop's
   tools through the same MCP server, started over stdio with the order and policy tools in place
   of the catalog lookup. Each tool says what it does not know, and `get_order` returns only the
-  fields a decision needs.
+  fields a decision needs. `issue_refund` asks the support team first (`can_use_tool`), a
+  `PreToolUse` hook refuses refunds over $250, `max_turns` and `max_budget_usd` hand a stuck run to
+  the support team, and an `order-lookup` subagent does the lookups in its own context.
 - `src/northgrove/product_job.py`: the nightly product-data job, a Message Batch whose requests
   use structured outputs and the catalog lookup on the MCP server, results matched by `custom_id`.
 - `src/northgrove/shop_server.py`: Northgrove's MCP server with the read-only `check_stock` and

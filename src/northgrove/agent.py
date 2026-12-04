@@ -2,11 +2,13 @@ import asyncio
 import sys
 
 from claude_agent_sdk import (
+    AgentDefinition,
     AssistantMessage,
     ClaudeAgentOptions,
     HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
+    ResultError,
     ResultMessage,
     ToolUseBlock,
     query,
@@ -15,9 +17,10 @@ from claude_agent_sdk import (
 from northgrove import shop
 
 SYSTEM_PROMPT = (
-    "You decide return requests for Northgrove Gear, an outdoor shop. Look up the order and the "
-    "returns policy, then decide on a refund, a replacement or a decline, and write a short reply "
-    "to the customer. For a refund, issue it with issue_refund before you reply."
+    "You decide return requests for Northgrove Gear, an outdoor shop. Ask the order-lookup "
+    "subagent for the order and the returns policy, then decide on a refund, a replacement or a "
+    "decline, and write a short reply to the customer. For a refund, issue it with issue_refund "
+    "before you reply."
 )
 
 decision_schema = {
@@ -61,19 +64,33 @@ async def refund_limit(input_data, tool_use_id, context):
 hooks = {"PreToolUse": [HookMatcher(matcher="mcp__northgrove-shop__issue_refund", hooks=[refund_limit])]}
 
 
-async def agent_step(order_id: str, message: str) -> dict | None:
+agents = {
+    "order-lookup": AgentDefinition(
+        description="Looks up an order and the returns policy. Use before deciding a refund.",
+        prompt="Look up the order and the returns policy and reply with a one-line summary: item, "
+        "price paid, whether it is within the return window.",
+        tools=["mcp__northgrove-shop__get_order", "mcp__northgrove-shop__get_policy"],
+    )
+}
+
+
+async def agent_step(order_id: str, message: str) -> dict:
     options = ClaudeAgentOptions(
         model="claude-sonnet-5-5",
         system_prompt=SYSTEM_PROMPT,
         mcp_servers=shop_server,
-        tools=[],
+        tools=["Agent"],
+        agents=agents,
         allowed_tools=[
+            "Agent",
             "mcp__northgrove-shop__get_order",
             "mcp__northgrove-shop__get_policy",
             "mcp__northgrove-shop__check_stock",
         ],
         can_use_tool=ask_support,
         hooks=hooks,
+        max_turns=8,
+        max_budget_usd=0.50,
         setting_sources=[],
         output_format={"type": "json_schema", "schema": decision_schema},
     )
@@ -83,7 +100,8 @@ async def agent_step(order_id: str, message: str) -> dict | None:
         if isinstance(event, AssistantMessage):
             for block in event.content:
                 if isinstance(block, ToolUseBlock):
-                    print(f"  tool: {block.name} {block.input}")
+                    who = "  subagent" if event.parent_tool_use_id else "  tool"
+                    print(f"{who}: {block.name} {block.input}")
         if isinstance(event, ResultMessage):
             print(f"  result: {event.subtype}, {event.num_turns} turns, ${event.total_cost_usd:.4f}")
             outcome = event.structured_output
@@ -100,9 +118,10 @@ async def handle_return(order_id: str, message: str) -> None:
         print(f"No order {order_id}")
         return
     print(f"Order {order_id}: {', '.join(order['items'])}, ${order['price_paid']}")
-    outcome = await agent_step(order_id, message)
-    if outcome is None:
-        print("No decision, handed to the support team")
+    try:
+        outcome = await agent_step(order_id, message)
+    except ResultError as error:
+        print(f"Agent stopped ({error.subtype}), handed to the support team")
         return
     print(f"Decision: {outcome['decision']}\nReply: {outcome['reply']}")
     if outcome["decision"] != "decline":
